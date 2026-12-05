@@ -1,5 +1,6 @@
 package app;
 
+import servico.Conta;
 import java.util.Scanner;
 
 public class Main {
@@ -13,7 +14,8 @@ public class Main {
             if (opcao.equals("1")) {
                 new Demonstracao().executar();
             } else if (opcao.equals("2")) {
-                new Menu().executar();
+                Conta conta = new Conta();
+                new Menu(conta).executar();
             } else {
                 System.out.println("Opção inválida.");
             }
