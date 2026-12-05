@@ -5,9 +5,12 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
+import excecoes.ControleGastosException;
 import modelo.Categoria;
 import modelo.Despesa;
 import modelo.Receita;
+import servico.Conta;
+import servico.Formatador;
 
 public class Menu {
 
@@ -19,14 +22,19 @@ public class Menu {
     private static final String VERDE = "\u001B[32m";
     private static final String AMARELO = "\u001B[33m";
 
-    private static final int LARGURA = 34; // largura interna da moldura
+    private static final int LARGURA = 34;
 
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final Scanner teclado = new Scanner(System.in);
+    private final Conta conta;
 
-    // private final Conta conta;
-    // public Menu(Conta conta) { this.conta = conta; }
+    public Menu(Conta conta) {
+        if (conta == null) {
+            throw new IllegalArgumentException("A conta não pode ser nula.");
+        }
+        this.conta = conta;
+    }
 
     public void executar() {
         int opcao;
@@ -102,8 +110,12 @@ public class Menu {
 
         Receita receita = new Receita(nome, descricao, valor, categoria);
 
-        // TODO (Conta): conta.inserir(receita);
-        pendente("Receita criada: " + receita);
+        try {
+            conta.inserir(receita);
+            sucesso("Receita registrada! ID " + receita.getId() + " - " + Formatador.moeda(valor));
+        } catch (ControleGastosException e) {
+            erro(e.getMessage());
+        }
     }
 
     private void registrarDespesa() {
@@ -115,8 +127,12 @@ public class Menu {
 
         Despesa despesa = new Despesa(nome, descricao, valor, categoria);
 
-        // TODO (Conta): conta.inserir(despesa);
-        pendente("Despesa criada: " + despesa);
+        try {
+            conta.inserir(despesa);
+            sucesso("Despesa registrada! ID " + despesa.getId() + " - " + Formatador.moeda(valor));
+        } catch (ControleGastosException e) {
+            erro(e.getMessage());
+        }
     }
 
     private void atualizarValor() {
@@ -124,31 +140,41 @@ public class Menu {
         int id = lerInteiro("ID da transação: ");
         double novoValor = lerValor("Novo valor (R$): ");
 
-        // TODO (Conta): conta.atualizar(id, novoValor);
-        pendente("Atualizar ID " + id + " para R$ " + novoValor);
+        try {
+            conta.atualizar(id, novoValor);
+            sucesso("Transação " + id + " atualizada para " + Formatador.moeda(novoValor));
+        } catch (ControleGastosException e) {
+            erro(e.getMessage());
+        }
     }
 
     private void remover() {
         titulo("Remover");
         int id = lerInteiro("ID da transação: ");
 
-        // TODO (Conta): conta.remover(id);
-        pendente("Remover ID " + id);
+        try {
+            conta.remover(id);
+            sucesso("Transação " + id + " removida.");
+        } catch (ControleGastosException e) {
+            erro(e.getMessage());
+        }
     }
 
     private void extratoCompleto() {
         titulo("Extrato completo");
-
-        // TODO (Conta): System.out.println(conta.emitirExtrato());
-        pendente("Extrato completo");
+        System.out.println(conta.emitirExtrato());
     }
 
     private void extratoPorCategoria() {
         titulo("Extrato por categoria");
         Categoria categoria = escolherCategoria(escolherTipo());
+        System.out.println();
 
-        // TODO (Conta): System.out.println(conta.emitirExtrato(categoria));
-        pendente("Extrato da categoria " + categoria);
+        try {
+            System.out.println(conta.emitirExtrato(categoria));
+        } catch (ControleGastosException e) {
+            erro(e.getMessage());
+        }
     }
 
     private void extratoPorPeriodo() {
@@ -160,16 +186,18 @@ public class Menu {
             erro("A data final não pode ser anterior à inicial.");
             fim = lerData("Data final (dd/MM/aaaa): ");
         }
+        System.out.println();
 
-        // TODO (Conta): System.out.println(conta.emitirExtrato(inicio, fim));
-        pendente("Extrato de " + inicio.format(FORMATO_DATA) + " a " + fim.format(FORMATO_DATA));
+        try {
+            System.out.println(conta.emitirExtrato(inicio, fim));
+        } catch (ControleGastosException e) {
+            erro(e.getMessage());
+        }
     }
 
     private void mostrarSaldo() {
         titulo("Saldo");
-
-        // TODO (Conta): System.out.println("Saldo atual: R$ " + conta.consultarSaldo());
-        pendente("Saldo");
+        System.out.println("Saldo atual: " + Formatador.moeda(conta.consultarSaldo()));
     }
 
     private List<Categoria> escolherTipo() {
@@ -191,7 +219,7 @@ public class Menu {
         while (true) {
             System.out.println(cor(NEGRITO, "Categorias:"));
             for (int i = 0; i < categorias.size(); i++) {
-                System.out.println("  " + String.valueOf(i + 1) + " - " + categorias.get(i));
+                System.out.println("  " + (i + 1) + " - " + categorias.get(i));
             }
             int escolha = lerInteiro("Categoria: ");
             if (escolha >= 1 && escolha <= categorias.size()) {
@@ -243,7 +271,6 @@ public class Menu {
         }
     }
 
-    // Dar uma olhada depois (instável)
     private void limparTela() {
         try {
             if (System.getProperty("os.name").toLowerCase().contains("win")) {
@@ -269,12 +296,12 @@ public class Menu {
         System.out.println();
     }
 
-    private void erro(String mensagem) {
-        System.out.println(cor(VERMELHO, "✖ " + mensagem));
+    private void sucesso(String mensagem) {
+        System.out.println(cor(VERDE, "✔ " + mensagem));
     }
 
-    private void pendente(String detalhe) {
-        System.out.println(cor(AMARELO, "⚠ [pendente: integrar com Conta] " + detalhe));
+    private void erro(String mensagem) {
+        System.out.println(cor(VERMELHO, "✖ " + mensagem));
     }
 
     private String cor(String codigo, String texto) {
@@ -307,6 +334,6 @@ public class Menu {
     }
 
     public static void main(String[] args) {
-        new Menu().executar();
+        new Menu(new Conta()).executar();
     }
 }
