@@ -38,3 +38,21 @@ A emissão de extrato utiliza sobrecarga de métodos na `Conta` para atender dif
 - `emitirExtrato()`: lista todas as transações registradas em ordem, o saldo acumulado e o saldo final.
 - `extrato(Categoria)`: filtra e exibe apenas as movimentações da categoria informada.
 - `extrato(LocalDate de, LocalDate ate)`: filtra e exibe as movimentações dentro do intervalo de datas informado.
+
+### 5. Compilação e Execução
+
+**Eclipse**
+1. Abra *File > New > JavaProject*, desmarque *Use default location* e aponte para a pasta raiz do projeto
+2. Confirme que a pasta *src* aparece como pasta de código-fonte e que o JRE é Java 17 ou superior.
+3. Clique com o botão direito em *Main.java* (pacote app) e escolha *Run As > Java Application*.
+
+**VSCode**
+1. Instale a extensão *Extension Pack for Java*.
+2. Vá em *File > Open Folder* e abra a pasta raiz do projeto.
+3. Abra *src/app/Main.java* e clique em Run acima do método main.
+
+**IntelliJ**
+1. Vá em *File > Open* e selecione a pasta raiz do projeto (a que contém src/).
+2. Clique com o botão direito na pasta src, escolha *Mark Directory as > Sources Root*.
+3. Em *File > Project Structure > Project*, defina o SDK como Java 17 ou superior.
+4. Abra *src/app/Main.java* e clique no ícone verde ao lado de *public static void main* (ou use Run > Run 'Main').
